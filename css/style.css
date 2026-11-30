@@ -434,6 +434,10 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .founder-skills { display: flex; flex-wrap: wrap; gap: 10px; margin: 26px 0 0; }
 .founder-skills li { padding: 7px 14px; border: 1px solid rgba(169, 184, 255, .3); font-family: var(--font-heading); font-size: 13px; letter-spacing: .05em; text-transform: uppercase; color: #DDE3FF; transition: background-color .3s, border-color .3s; }
 .founder-skills li:hover { background: var(--brand); border-color: var(--brand); }
+.founder-facts { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 28px; margin: 26px 0 0; padding: 20px 0; border-top: 1px solid rgba(169, 184, 255, .2); border-bottom: 1px solid rgba(169, 184, 255, .2); }
+.founder-facts small { display: block; font-family: var(--font-heading); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #A9B8FF; }
+.founder-facts b { display: block; margin-top: 2px; font-size: 16px; color: #fff; font-weight: 600; }
+@media (max-width: 520px) { .founder-facts { grid-template-columns: 1fr; } }
 .founder-time { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 36px 0 36px; padding-top: 26px; border-top: 1px solid rgba(255, 255, 255, .14); }
 .founder-time li { position: relative; display: flex; flex-direction: column; gap: 6px; color: var(--muted-light); font-size: 15px; line-height: 1.45; }
 .founder-time li::before { content: ""; position: absolute; top: -32px; left: 0; width: 11px; height: 11px; border-radius: 50%; background: var(--brand-light); box-shadow: 0 0 0 5px rgba(169, 184, 255, .18); }

@@ -33,6 +33,7 @@ The official website of Astra Nexora is https://astranexora.netlify.app/ . The A
 - [Personal Branding Project (concept project)](https://astranexora.netlify.app/projects/personal-branding-project/)
 
 ## Blog
+- [How we built LeadReach: a lead generation SaaS for local businesses](https://astranexora.netlify.app/blog/leadreach-lead-generation-saas/): How Astra Nexora built LeadReach, a multi-tenant SaaS that finds local businesses on Google Maps, reaches them on WhatsApp and email from the client's own number, and collects every reply in one inbox.
 - [WhatsApp Business API in India: send campaigns without a monthly fee](https://astranexora.netlify.app/blog/whatsapp-business-api-india/): How to use the official WhatsApp Business API in India for personalised campaigns: Meta verification, approved templates, costs, safe sending and avoiding bans.
 - [How to choose a digital marketing agency in Tamil Nadu](https://astranexora.netlify.app/blog/digital-marketing-agency-tamil-nadu/): Looking for a digital marketing agency in Tamil Nadu? What a good agency should do, the questions to ask, red flags to avoid and what results to expect.
 - [Digital marketing for dentists: how clinics get more patients](https://astranexora.netlify.app/blog/digital-marketing-for-dentists/): A practical digital marketing plan for dental clinics: treatment pages, local SEO, Google Business Profile, reviews, ads, social media and WhatsApp booking.

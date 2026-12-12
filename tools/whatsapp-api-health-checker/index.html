@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WhatsApp API Health Checker | Astra Nexora</title>
+<link rel="canonical" href="https://astranexora.netlify.app/tools/whatsapp-api-health-checker/">
+<meta name="theme-color" content="#0A0F2C">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&display=swap">
+<meta name="description" content="Check your WhatsApp Cloud API token, phone number and send a test message. Runs in your browser; nothing is stored.">
+<style>
+:root{--btn-fg:#fff;--bg:#EFF2F8;--card:#fff;--text:#0A0F2C;--muted:#555E78;--brand:#1729A0;--brand-d:#0F1C78;--line:#E4EAEE;--ok:#12805C;--bad:#c0392b;--warn:#A15C00;--code:#EEF1FF}
+@media (prefers-color-scheme:dark){:root{--btn-fg:#0A0F2C;--bg:#0A0F2C;--card:#121a45;--text:#eef1ff;--muted:#B4BCD6;--brand:#A9B8FF;--brand-d:#c4cfff;--line:#26306b;--ok:#4cc79b;--bad:#ff6b5b;--warn:#e0b04a;--code:#1a2358}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:24px 16px 56px}
+h1{font-family:Oswald,'Arial Narrow',Impact,sans-serif;text-transform:uppercase;letter-spacing:.01em;font-size:2rem;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+label{display:block;font-weight:600;margin:12px 0 4px;font-size:.92rem}
+input,textarea,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit}
+input:focus{outline:2px solid var(--brand);outline-offset:1px}
+.hint{color:var(--muted);font-size:.82rem;margin-top:4px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+button{cursor:pointer;border:0;border-radius:10px;padding:11px 18px;font:inherit;font-weight:600;background:var(--brand);color:var(--btn-fg,#fff)}
+button:hover{background:var(--brand-d)}
+button.sec{background:transparent;color:var(--brand);border:1px solid var(--brand)}
+button:disabled{opacity:.6;cursor:wait}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.priv{font-size:.82rem;color:var(--muted);margin-top:12px}
+.item{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.dot{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;color:#fff;margin-top:2px}
+.ok{background:var(--ok)}.bad{background:var(--bad)}.warn{background:var(--warn)}
+.item b{display:block}
+.item span{color:var(--muted);font-size:.92rem}
+.fix{margin-top:6px;background:var(--code);border-radius:8px;padding:8px 10px;font-size:.9rem;color:var(--text)}
+code{background:var(--code);padding:1px 5px;border-radius:5px;font-size:.88em}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+td,th{text-align:left;padding:6px 8px;border-top:1px solid var(--line);vertical-align:top}
+details summary{cursor:pointer;font-weight:600}
+footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:24px}
+footer a{color:var(--brand)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="hint"><a href="/" style="color:var(--brand)">&larr; Astra Nexora</a></p>
+  <h1>WhatsApp API Health Checker</h1>
+  <p class="sub">Find out why your WhatsApp Cloud API stops working. Checks your token, phone number and sends a test message.</p>
+
+  <div class="card">
+    <label for="token">Access token</label>
+    <input id="token" type="password" autocomplete="off" placeholder="EAAG...">
+    <div class="hint">Temporary tokens expire in 24 hours. Use a System User permanent token for real projects.</div>
+
+    <div class="row">
+      <div>
+        <label for="pid">Phone number ID</label>
+        <input id="pid" inputmode="numeric" autocomplete="off" placeholder="1234567890123456">
+        <div class="hint">Meta dashboard → WhatsApp → API Setup. This is not the phone number itself.</div>
+      </div>
+      <div>
+        <label for="ver">API version</label>
+        <input id="ver" value="v21.0">
+      </div>
+    </div>
+
+    <label for="to">Test recipient (optional)</label>
+    <input id="to" inputmode="tel" autocomplete="off" placeholder="919876543210 (country code, no + or spaces)">
+    <div class="hint">Must be added in your recipient list if you use the test number. Sends the <code>hello_world</code> template.</div>
+
+    <div class="actions">
+      <button id="check">Check my setup</button>
+      <button id="send" class="sec">Send test message</button>
+    </div>
+    <div class="priv">Runs fully in your browser. Your token goes only to graph.facebook.com and is never stored.</div>
+  </div>
+
+  <div class="card" id="out" hidden>
+    <div id="results"></div>
+  </div>
+
+  <div class="card">
+    <details>
+      <summary>Look up an error code</summary>
+      <label for="code">Error code</label>
+      <input id="code" inputmode="numeric" placeholder="e.g. 131030">
+      <div id="codeRes" class="fix" hidden></div>
+    </details>
+  </div>
+
+  <footer>A free tool by <a href="https://astranexora.netlify.app" target="_blank" rel="noopener">Astra Nexora</a>. Need WhatsApp automation for your business? <a href="/services/ai-automation/">See AI automation</a>.</footer>
+</div>
+
+<script>
+"use strict";
+var ERRORS = {
+  190:{t:"Access token expired or invalid",f:"Temporary tokens last only 24 hours. In Meta Business Settings, create a System User, give it the whatsapp_business_messaging permission and generate a permanent token."},
+  102:{t:"Session expired",f:"Generate a new access token."},
+  100:{t:"Invalid parameter",f:"Check the Phone Number ID (not the phone number), API version, and the request body."},
+  10:{t:"Permission denied",f:"Token is missing whatsapp_business_messaging or whatsapp_business_management. Regenerate it with those permissions."},
+  200:{t:"Permission error",f:"The app or System User has no access to this WhatsApp Business Account. Assign the asset to the System User in Business Settings."},
+  4:{t:"API rate limit reached",f:"Too many calls. Slow down and retry after a few minutes."},
+  613:{t:"Rate limit reached",f:"Too many calls. Slow down and retry later."},
+  130429:{t:"Throughput limit reached",f:"You are sending too fast. Add a delay or queue between messages."},
+  131000:{t:"Something went wrong",f:"Temporary Meta error. Retry; if it persists, check the WhatsApp status page."},
+  131005:{t:"Access denied",f:"Token lacks permission for this phone number. Regenerate it with the right permissions."},
+  131008:{t:"Required parameter missing",f:"Check that your message body includes all required fields."},
+  131009:{t:"Parameter value not valid",f:"A field in your request has a wrong format. Check phone number format (country code, digits only)."},
+  131026:{t:"Message undeliverable",f:"Recipient may not be on WhatsApp, has not accepted the latest terms, or is using an old app version."},
+  131030:{t:"Recipient not in allowed list",f:"The test number can message only the numbers you added. Add the recipient under API Setup → To, and verify it with the code."},
+  131031:{t:"Account locked",f:"Your WhatsApp Business account was locked. Check the Meta Business Support Home."},
+  131042:{t:"Payment issue",f:"Add or fix a payment method in your WhatsApp Business Account."},
+  131047:{t:"24-hour window closed",f:"The user did not message you in the last 24 hours. Send an approved template message instead of free text."},
+  131048:{t:"Spam rate limit",f:"Too many messages were blocked or reported. Improve opt-in and message quality."},
+  131049:{t:"Message not sent to maintain ecosystem quality",f:"Meta chose not to deliver a marketing message to this user. Try later or use a better-targeted template."},
+  131051:{t:"Unsupported message type",f:"Use a supported type: text, template, image, document, etc."},
+  131056:{t:"Pair rate limit",f:"Too many messages to the same user in a short time. Wait and retry."},
+  132000:{t:"Template parameter count mismatch",f:"The number of variables sent does not match the template."},
+  132001:{t:"Template does not exist",f:"Check the template name and language code, and that it is approved."},
+  132005:{t:"Translated text too long",f:"Shorten the template text for that language."},
+  132007:{t:"Template violates policy",f:"Edit the template to follow WhatsApp content policy and resubmit."},
+  132012:{t:"Template parameter format mismatch",f:"A variable has the wrong format, for example a text sent where a number or date is expected."},
+  132015:{t:"Template paused",f:"Low quality caused a pause. Edit and resubmit, or create a new template."},
+  132016:{t:"Template disabled",f:"Template was disabled for repeated low quality. Create a new one."},
+  133004:{t:"Server temporarily unavailable",f:"Retry after a short wait."},
+  133010:{t:"Phone number not registered",f:"Register the number on the Cloud API (POST /{phone-number-id}/register) or finish the setup in API Setup."},
+  368:{t:"Temporarily blocked for policy violations",f:"Check the Account Quality page in Meta Business Manager."},
+  80007:{t:"Rate limit (WhatsApp Business Management)",f:"Too many management API calls. Retry later."}
+};
+
+var $ = function(id){return document.getElementById(id);};
+
+function ver(){var v=$("ver").value.trim()||"v21.0";return /^v\d+\.\d+$/.test(v)?v:"v21.0";}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+
+function item(kind,title,detail,fix){
+  var sym = kind==="ok"?"✓":kind==="bad"?"✕":"!";
+  return '<div class="item"><div class="dot '+kind+'">'+sym+'</div><div><b>'+esc(title)+'</b>'+
+    (detail?'<span>'+esc(detail)+'</span>':'')+
+    (fix?'<div class="fix"><b>Fix:</b> '+esc(fix)+'</div>':'')+'</div></div>';
+}
+
+function explain(err){
+  var code = err && (err.code||err.error_subcode);
+  var known = ERRORS[code] || (err && ERRORS[err.error_subcode]);
+  if(known) return {title:"Error "+code+": "+known.t,detail:err.message||"",fix:known.f};
+  return {title:"Error "+(code||"unknown"),detail:(err&&err.message)||"Unknown error",fix:"Search this code in Meta's WhatsApp Cloud API error codes documentation."};
+}
+
+async function graph(path,opts){
+  var token=$("token").value.trim();
+  opts=opts||{};
+  opts.headers=Object.assign({"Authorization":"Bearer "+token},opts.headers||{});
+  var res;
+  try{ res = await fetch("https://graph.facebook.com/"+ver()+"/"+path,opts); }
+  catch(e){ return {networkError:true}; }
+  var body={};
+  try{ body=await res.json(); }catch(e){}
+  return {status:res.status,body:body};
+}
+
+function show(html){$("out").hidden=false;$("results").innerHTML=html;$("out").scrollIntoView({behavior:"smooth",block:"start"});}
+
+function validInputs(){
+  var token=$("token").value.trim(), pid=$("pid").value.trim();
+  if(!token) return "Paste your access token first.";
+  if(!/^\d{8,20}$/.test(pid)) return "Phone Number ID should be digits only (usually 15-16 digits). It is not your phone number.";
+  return null;
+}
+
+async function checkSetup(){
+  var bad=validInputs();
+  if(bad){show(item("bad","Missing input",bad));return;}
+  var btn=$("check");btn.disabled=true;btn.textContent="Checking...";
+  var html="";
+  try{
+    var token=$("token").value.trim(), pid=$("pid").value.trim();
+
+    // Token details (best effort)
+    var dbg=await graph("debug_token?input_token="+encodeURIComponent(token));
+    if(dbg.networkError){
+      show(item("bad","Could not reach Meta","Check your internet connection or any ad-blocker blocking graph.facebook.com."));
+      return;
+    }
+    if(dbg.body && dbg.body.data){
+      var d=dbg.body.data;
+      if(d.is_valid===false){
+        html+=item("bad","Token is not valid","It has expired or been revoked.",ERRORS[190].f);
+      }else{
+        var exp=d.expires_at?new Date(d.expires_at*1000):null;
+        if(exp){
+          var hrs=(exp.getTime()-Date.now())/36e5;
+          if(hrs<48) html+=item("warn","Temporary token","Expires "+exp.toLocaleString()+". This is why things stop after about a day.","Create a System User permanent token for anything beyond testing.");
+          else html+=item("ok","Token valid","Expires "+exp.toLocaleString());
+        }else{
+          html+=item("ok","Token valid","No expiry (permanent token).");
+        }
+        var scopes=d.scopes||[];
+        if(scopes.length){
+          var hasMsg=scopes.indexOf("whatsapp_business_messaging")>-1;
+          html+=item(hasMsg?"ok":"bad",hasMsg?"Messaging permission present":"Missing whatsapp_business_messaging",
+            "Scopes: "+scopes.join(", "),
+            hasMsg?"":ERRORS[10].f);
+        }
+      }
+    }else if(dbg.body && dbg.body.error && dbg.body.error.code===190){
+      html+=item("bad","Token expired or invalid",dbg.body.error.message||"",ERRORS[190].f);
+    }
+
+    // Phone number details
+    var ph=await graph(pid+"?fields=display_phone_number,verified_name,quality_rating,code_verification_status,name_status,platform_type,throughput");
+    if(ph.body && ph.body.error){
+      var e=explain(ph.body.error);
+      html+=item("bad",e.title,e.detail,e.fix);
+    }else if(ph.body){
+      var b=ph.body;
+      html+=item("ok","Phone Number ID works",(b.display_phone_number||"")+(b.verified_name?" · "+b.verified_name:""));
+      if(b.quality_rating){
+        var q=b.quality_rating;
+        html+=item(q==="GREEN"?"ok":q==="YELLOW"?"warn":"bad","Quality rating: "+q,
+          q==="GREEN"?"Healthy.":"Low quality can reduce your sending limit.",
+          q==="GREEN"?"":"Improve opt-in and avoid messages users report or block.");
+      }
+      if(b.name_status && b.name_status!=="APPROVED" && b.name_status!=="AVAILABLE_WITHOUT_REVIEW"){
+        html+=item("warn","Display name status: "+b.name_status,"Display name is not approved yet.","Check the name review status in WhatsApp Manager.");
+      }
+      if(b.platform_type && b.platform_type!=="CLOUD_API"){
+        html+=item("warn","Platform: "+b.platform_type,"Number may not be registered on the Cloud API.",ERRORS[133010].f);
+      }
+      if(b.code_verification_status && b.code_verification_status!=="VERIFIED"){
+        html+=item("warn","Number verification: "+b.code_verification_status,"","Complete number verification in API Setup.");
+      }
+    }
+    html+=item("warn","Things this tool cannot see","Recipient list, 24-hour window and template status depend on each message.","Use \"Send test message\" below to test a real delivery.");
+  }finally{
+    btn.disabled=false;btn.textContent="Check my setup";
+  }
+  show(html);
+}
+
+async function sendTest(){
+  var bad=validInputs();
+  if(bad){show(item("bad","Missing input",bad));return;}
+  var to=$("to").value.replace(/[^\d]/g,"");
+  if(to.length<8){show(item("bad","Recipient needed","Enter the recipient number with country code, digits only, for example 919876543210."));return;}
+  var btn=$("send");btn.disabled=true;btn.textContent="Sending...";
+  try{
+    var r=await graph($("pid").value.trim()+"/messages",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({messaging_product:"whatsapp",to:to,type:"template",template:{name:"hello_world",language:{code:"en_US"}}})
+    });
+    if(r.networkError){show(item("bad","Could not reach Meta","Check your internet connection or ad-blocker."));return;}
+    if(r.body && r.body.error){
+      var e=explain(r.body.error);
+      show(item("bad",e.title,e.detail,e.fix));
+    }else if(r.body && r.body.messages){
+      show(item("ok","Message accepted by Meta","Message ID: "+r.body.messages[0].id+". Check the phone. If it does not arrive, the recipient may not be on WhatsApp or may have blocked the number."));
+    }else{
+      show(item("warn","Unexpected response",JSON.stringify(r.body).slice(0,300)));
+    }
+  }finally{
+    btn.disabled=false;btn.textContent="Send test message";
+  }
+}
+
+$("check").addEventListener("click",checkSetup);
+$("send").addEventListener("click",sendTest);
+$("code").addEventListener("input",function(){
+  var v=this.value.trim(),box=$("codeRes");
+  if(!v){box.hidden=true;return;}
+  var k=ERRORS[Number(v)];
+  box.hidden=false;
+  box.innerHTML=k?"<b>"+esc(v)+": "+esc(k.t)+"</b><br>"+esc(k.f):"Code not in this list. Search it in Meta's WhatsApp Cloud API error codes documentation.";
+});
+</script>
+</body>
+</html>
